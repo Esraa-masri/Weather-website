@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Weather App</title>
+  </head>
+  <body>
+    <div id="app" class="flex flex-col items-center justify-center min-h-screen bg-blue-100 p-4">
+      <h1 class="text-3xl font-bold mb-4 text-blue-700">Weather App</h1>
+      <input v-model="city" placeholder="Enter city name"
+             class="p-2 border rounded mb-2 text-center" />
+      <button @click="getWeather" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+        Get Weather
+      </button>
+
+      <div v-if="weather" class="mt-6 bg-white p-4 rounded shadow w-64 text-center">
+        <h2 class="text-xl font-semibold">{{ weather.name }}</h2>
+        <p class="text-2xl">{{ weather.main.temp }}°C</p>
+        <p class="capitalize text-gray-600">{{ weather.weather[0].description }}</p>
+        <img :src="'https://openweathermap.org/img/wn/' + weather.weather[0].icon + '@2x.png'"
+             class="mx-auto mt-2" />
+      </div>
+    </div>
+
+    <!-- أولاً نحمّل Vue -->
+    <script src="https://unpkg.com/vue@3"></script>
+
+    <!-- بعدين سكربت التطبيق -->
+    <script>
+      const { createApp } = Vue;
+
+      createApp({
+        data() {
+          return {
+            city: '',
+            weather: null,
+            apiKey: 'e58a9f8bac834dfad6cfa018a1542494'
+                      };
+        },
+        methods: {
+          async getWeather() {
+            if (!this.city) return;
+            const response = await fetch(
+              `https://api.openweathermap.org/data/2.5/weather?q=${this.city}&appid=${this.apiKey}&units=metric`
+            );
+            this.weather = await response.json();
+          }
+        }
+      }).mount('#app');
+    </script>
+  </body>
+</html>
